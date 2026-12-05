@@ -33,7 +33,7 @@ body.touch .pad{display:flex}
   <div class="row"><input id="code" maxlength="4" placeholder="CODE"><button onclick="joinRoom()">JOIN</button></div>
   <div class="hint" id="herr">Up to 4 fighters. Last one standing wins the round. First to 3 round wins takes the trophy.<br>Keys: A/D or ←/→ move · W/↑ jump · S/↓ block · F/K punch · G/L kick</div></div>
  <div id="lobby"><h1 id="lc"></h1><h2 id="ln"></h2>
-  <div class="row"><button id="bs" class="hot" onclick="startMatch()">START</button><button id="bb" onclick="addBot()">ADD BOT</button><button id="bc" onclick="copyLink()">COPY INVITE LINK</button></div>
+  <div class="row"><button id="bs" class="hot" onclick="startMatch()">START</button><button id="bb" onclick="addBot()">ADD BOT</button><button id="bc" onclick="copyLink()">COPY LINK</button><button id="bw" onclick="waShare()">WHATSAPP</button></div>
   <div class="hint" id="lh"></div></div>
 </div>
 <div id="eb"><button class="hot" onclick="backLobby()">BACK TO LOBBY</button></div></div>
@@ -55,6 +55,7 @@ if('ontouchstart' in window)document.body.classList.add('touch');
 function trophies(add){try{let n=+localStorage.getItem('sdT')||0;if(add){n+=add;localStorage.setItem('sdT',n)}return n}catch(e){return 0}}
 $('tro').textContent='Your trophies: '+trophies(0);
 // ---- state
+const PC={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 let role='none',peer=null,conn=null,players=[],nb=0,me=0,code='';
 let F=[],wins=[],state='menu',msgT=0,msg='',T=0,shk=0,S=[],round=1,champ=-1,hostMode=false;
 function show(id){['home','lobby'].forEach(k=>$(k).classList.toggle('on',k==id));$('m').style.display=id?'flex':'none';$('eb').style.display='none'}
@@ -121,9 +122,9 @@ function hostRoom(){
  role='host';hostMode=true;me=0;players=[];nb=0;code='';
  const L='ABCDEFGHJKMNPQRSTUVWXYZ';for(let i=0;i<4;i++)code+=L[Math.random()*L.length|0];
  $('herr').textContent='Creating room…';
- peer=new Peer('sd-'+code);
+ peer=new Peer('sd-'+code,PC);
  peer.on('open',()=>{$('lc').textContent='ROOM '+code;$('lh').innerHTML='Friends: open this page and enter the code, or tap COPY INVITE LINK.<br>Keep this tab open: you are the host.';
-  $('bc').style.display='';$('bs').style.display='';$('bb').style.display='';show('lobby');state='lobby';lobUpdate()});
+  $('bc').style.display='';$('bw').style.display='';$('bs').style.display='';$('bb').style.display='';show('lobby');state='lobby';lobUpdate()});
  peer.on('connection',c=>{
   if(state!='lobby'||1+players.length+nb>=MAXP){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),300)});return}
   const pl={conn:c};players.push(pl);
@@ -143,13 +144,14 @@ function backLobby(){champ=-1;state='lobby';$('eb').style.display='none';
  if(peer){show('lobby');lobUpdate()}else{show('home')}}
 function copyLink(){const u=location.href.split('#')[0]+'#'+code;
  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>$('lh').textContent='Link copied: '+u,()=>$('lh').textContent='Share this link: '+u)}
+function waShare(){open('https://wa.me/?text='+encodeURIComponent('Fight me in Shadow Duel! Room '+code+': '+location.href.split('#')[0]+'#'+code))}
 function joinRoom(){
  const c=$('code').value.trim().toUpperCase();if(c.length!=4){$('herr').textContent='Enter the 4-letter room code.';return}
  role='client';hostMode=false;$('herr').textContent='Connecting…';
- peer=new Peer();
+ peer=new Peer(undefined,PC);
  peer.on('open',()=>{conn=peer.connect('sd-'+c);
   const to=setTimeout(()=>{if(!conn.open){$('herr').textContent='Room not found or unreachable. Check the code.';peer.destroy()}},9000);
-  conn.on('open',()=>{clearTimeout(to);$('lc').textContent='ROOM '+c;$('lh').textContent='Waiting for the host to start…';$('bs').style.display='none';$('bb').style.display='none';$('bc').style.display='none';show('lobby');state='lobby'});
+  conn.on('open',()=>{clearTimeout(to);$('lc').textContent='ROOM '+c;$('lh').textContent='Waiting for the host to start…';$('bs').style.display='none';$('bb').style.display='none';$('bc').style.display='none';$('bw').style.display='none';show('lobby');state='lobby'});
   conn.on('data',d=>{if(d.t=='s')applySnap(d);else if(d.t=='id')me=d.i;
    else if(d.t=='lob'){state='lobby';show('lobby');$('ln').textContent=d.n+' of '+MAXP+' fighters';$('lh').textContent='Waiting for the host to start…'}
    else if(d.t=='full'){show('home');$('herr').textContent='That room is full or already in a match.'}});
