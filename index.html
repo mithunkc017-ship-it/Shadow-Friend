@@ -107,6 +107,18 @@ body.touch .pad{display:flex}
 #w.hmn .ib{display:none}
 #ov{display:none;position:absolute;inset:0;z-index:15;background:#0d0a14f5;align-items:center;justify-content:center;border-radius:10px}#ov .cp{width:min(92%,520px)}
 .card{background:#15111ff2;border:1px solid #ffffff22;border-radius:14px;padding:12px}
+#w .pad{bottom:calc(3% + var(--ph)*1%);gap:calc(var(--gp)*1px)}
+#w #pl{left:calc(var(--pm)*1%)}#w #pr{right:calc(var(--pm)*1%)}
+#w.lh #pl{left:auto;right:calc(var(--pm)*1%)}#w.lh #pr{right:auto;left:calc(var(--pm)*1%)}
+#w #pr.g{display:grid;grid-template-columns:repeat(2,auto)}
+#stk{position:relative;width:calc(var(--bs)*2.5px);height:calc(var(--bs)*1.15px);border-radius:999px;background:#241a36cc;border:2px solid #ffffff2a;opacity:calc(var(--op)/100);touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:0 .7em;font-size:calc(var(--bs)*.3px);color:#fff7}
+#stk.joy{width:calc(var(--bs)*2.3px);height:calc(var(--bs)*2.3px);border-radius:50%;justify-content:center}
+#stk i{position:absolute;left:50%;top:50%;width:calc(var(--bs)*.95px);height:calc(var(--bs)*.95px);margin:calc(var(--bs)*-.475px);border-radius:50%;background:radial-gradient(#9a8ac0,#4a3a66);display:none;pointer-events:none}
+#stk.joy i{display:block}#stk.joy span{display:none}
+#stk.L span:first-child,#stk.R span:last-child{color:#ffd23f}
+#st.pv{background:transparent;pointer-events:none;align-items:flex-start}
+#st.pv .card{pointer-events:auto;max-height:52%;width:min(62%,440px);opacity:.93;touch-action:pan-y}
+.card{touch-action:pan-y}
 </style></head><body>
 <div id="w"><canvas id="c" width="800" height="400"></canvas>
 <div id="m">
@@ -114,7 +126,7 @@ body.touch .pad{display:flex}
   <div class="top"><div class="logo">SHADOW<br><span>DUEL</span></div>
    <div><span class="pill" style="display:none"><i class="ci"></i><b id="hc">0</b></span> <span class="pill"><i class="gi"></i><b id="hg">0</b></span></div>
    <div class="tact"><button class="ic" onclick="fs()">⛶</button><button class="ic" onclick="openSt(1)">⚙</button>
-    <div class="prof"><div class="av" id="av">P</div><div><b id="pn"></b> <small id="pl"></small><div class="xp"><i id="xb"></i></div></div></div></div></div>
+    <div class="prof"><div class="av" id="av">P</div><div><b id="pn"></b> <small id="plv"></small><div class="xp"><i id="xb"></i></div></div></div></div></div>
   <div class="nav"><button class="on">Home</button><button onclick="playGo()">Play</button><button onclick="showLb()">Leaderboard</button><button onclick="openCh(1,0)">Fighters</button><button onclick="openSt(1)">Settings</button></div>
   <div class="pick"><h3>Choose Your Character</h3><div class="tiles" id="tc"></div><h3>Choose Your Weapon</h3><div class="tiles" id="tw"></div></div>
   <div class="fp"><div class="fh"><b>Friends (<span id="fn">0</span>/20)</b><button class="ic" onclick="openFr(1)">+</button></div><div id="fhl"></div></div>
@@ -139,8 +151,11 @@ body.touch .pad{display:flex}
 <label>Your name<input type="text" id="sNm" maxlength="10" placeholder="Player" style="width:55%;letter-spacing:0;text-transform:none"></label>
 <label>Button size<input type="range" id="sBs" min="44" max="96"></label>
 <label>Sound volume<input type="range" id="sVol" min="0" max="100"></label>
+<label>Pad height<input type="range" id="sPh" min="0" max="40"></label>
+<label>Pad side margin<input type="range" id="sPm" min="1" max="20"></label>
+<label>Button spacing<input type="range" id="sGp" min="4" max="30"></label>
 <label>Button opacity<input type="range" id="sOp" min="20" max="100"></label>
-<div class="row"><button id="tLh"></button><button id="tSnd"></button><button id="tHap"></button><button id="tDif"></button><button id="tShk"></button><button id="tFps"></button><button id="tWin"></button><button id="tQ"></button><button id="tAf"></button><button id="tTb"></button><button id="bRst" onclick="rst()">RESET PROGRESS</button></div>
+<div class="row"><button id="tLh"></button><button id="tSnd"></button><button id="tHap"></button><button id="tDif"></button><button id="tShk"></button><button id="tFps"></button><button id="tWin"></button><button id="tMv"></button><button id="tJup"></button><button id="tAl"></button><button id="tBv"></button><button id="bPv" onclick="pvPads(!pvOn)">PREVIEW CONTROLS</button><button id="bRc" onclick="rcl()">RESET CONTROLS</button><button id="tQ"></button><button id="tAf"></button><button id="tTb"></button><button id="bRst" onclick="rst()">RESET PROGRESS</button></div>
 <div class="row"><button onclick="fs()">FULLSCREEN</button><button onclick="location.reload()">LEAVE GAME</button><button class="hot" onclick="openSt(0)">DONE</button></div></div></div>
 </div>
 <div id="rot"><div class="ph"></div><p>Rotate your phone to landscape<br>to play</p></div>
@@ -152,14 +167,23 @@ const inp={l:0,r:0,u:0,b:0,p:0,k:0},rin=[];
 const km={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'u',ArrowUp:'u',KeyS:'b',ArrowDown:'b',KeyF:'p',KeyK:'p',KeyG:'k',KeyL:'k'};
 addEventListener('keydown',e=>{if(km[e.code]&&e.target.tagName!='INPUT'){inp[km[e.code]]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{if(km[e.code])inp[km[e.code]]=0});
-[['pl','l','◀'],['pl','r','▶'],['pr','u','JUMP'],['pr','b','BLOCK'],['pr','p','PUNCH'],['pr','k','KICK']].forEach(([par,k,t])=>{
+[['pr','u','JUMP'],['pr','b','BLOCK'],['pr','p','PUNCH'],['pr','k','KICK']].forEach(([par,k,t])=>{
  const b=document.createElement('button');b.textContent=t;b.className=k=='p'?'kp':k=='k'?'kk':'';
- const on=e=>{e.preventDefault();inp[k]=1;b.classList.add('on')},off=()=>{inp[k]=0;b.classList.remove('on')};
+ const on=e=>{e.preventDefault();inp[k]=1;b.classList.add('on');buzzB()},off=()=>{inp[k]=0;b.classList.remove('on')};
  b.onpointerdown=on;b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.oncontextmenu=e=>e.preventDefault();$(par).appendChild(b)});
+const stk=document.createElement('div');stk.id='stk';stk.innerHTML='<span>◀</span><i></i><span>▶</span>';$('pl').appendChild(stk);
+function stickSet(e){const r=stk.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),j=cfg.mv==1,th=j?.3:.12;
+ inp.l=x<-th?1:0;inp.r=x>th?1:0;
+ if(j){inp.u=cfg.jup&&y<-.55?1:0;inp.b=y>.55?1:0;const m=Math.hypot(x,y),sc=m>1?1/m:1;stk.querySelector('i').style.transform='translate('+(x*sc*r.width*.3)+'px,'+(y*sc*r.height*.3)+'px)'}
+ stk.classList.toggle('L',!!inp.l);stk.classList.toggle('R',!!inp.r)}
+function stickEnd(){inp.l=inp.r=0;if(cfg.mv==1){inp.u=inp.b=0}stk.querySelector('i').style.transform='';stk.classList.remove('L','R')}
+stk.onpointerdown=e=>{e.preventDefault();try{stk.setPointerCapture(e.pointerId)}catch(_){}stk.act=1;stickSet(e);buzzB()};
+stk.onpointermove=e=>{if(stk.act){e.preventDefault();stickSet(e)}};
+stk.onpointerup=stk.onpointercancel=e=>{stk.act=0;stickEnd()};stk.oncontextmenu=e=>e.preventDefault();
 const touch='ontouchstart' in window||navigator.maxTouchPoints>0;if(touch)document.body.classList.add('touch');
-let cfg={wp:0,vol:60,q:1,af:1,tb:1,ch:0,ar:0,bs:56,op:75,lh:0,snd:1,hap:1,diff:1,shk:1,fps:0,wins:3,name:''};
+let cfg={mv:0,jup:1,al:0,bv:1,ph:0,pm:3,gp:9,wp:0,vol:60,q:1,af:1,tb:1,ch:0,ar:0,bs:56,op:75,lh:0,snd:1,hap:1,diff:1,shk:1,fps:0,wins:3,name:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('sdC')||'{}'))}catch(e){}
-function applyCfg(){const w=$('w');w.style.setProperty('--bs',cfg.bs);w.style.setProperty('--op',cfg.op);w.classList.toggle('lh',!!cfg.lh);w.classList.toggle('nt',!cfg.tb);
+function applyCfg(){const w=$('w');w.style.setProperty('--bs',cfg.bs);w.style.setProperty('--op',cfg.op);w.classList.toggle('lh',!!cfg.lh);w.classList.toggle('nt',!cfg.tb);w.style.setProperty('--ph',cfg.ph);w.style.setProperty('--pm',cfg.pm);w.style.setProperty('--gp',cfg.gp);$('stk').classList.toggle('joy',cfg.mv==1);$('pr').classList.toggle('g',!!cfg.al);$('sPh').value=cfg.ph;$('sPm').value=cfg.pm;$('sGp').value=cfg.gp;$('tMv').textContent='Movement: '+(cfg.mv?'JOYSTICK':'D-PAD');$('tJup').textContent='Stick up = jump: '+(cfg.jup?'ON':'OFF');$('tAl').textContent='Actions: '+(cfg.al?'GRID':'ROW');$('tBv').textContent='Button vibration: '+(cfg.bv?'ON':'OFF');
  $('sBs').value=cfg.bs;$('sOp').value=cfg.op;$('tLh').textContent='Layout: '+(cfg.lh?'LEFT-HAND':'RIGHT-HAND');$('tSnd').textContent='Sound: '+(cfg.snd?'ON':'OFF');$('tHap').textContent='Vibrate: '+(cfg.hap?'ON':'OFF');document.querySelectorAll('.bar').forEach(b=>b.textContent='ARENA: '+ARN[cfg.ar].n);$('tDif').textContent='Bots: '+['EASY','NORMAL','HARD'][cfg.diff];$('tQ').textContent='Graphics: '+(cfg.q?'HIGH':'LOW');$('tAf').textContent='Auto fullscreen: '+(cfg.af?'ON':'OFF');$('tTb').textContent='Touch buttons: '+(cfg.tb?'SHOW':'HIDE');$('sVol').value=cfg.vol;statLine();$('tShk').textContent='Screen shake: '+(cfg.shk?'ON':'OFF');$('tFps').textContent='Show FPS: '+(cfg.fps?'ON':'OFF');$('tWin').textContent='Rounds to win: '+cfg.wins;if($('sNm').value!==cfg.name)$('sNm').value=cfg.name;
  try{localStorage.setItem('sdC',JSON.stringify(cfg))}catch(e){}}
 $('sBs').oninput=e=>{cfg.bs=+e.target.value;applyCfg()};$('sOp').oninput=e=>{cfg.op=+e.target.value;applyCfg()};
@@ -190,12 +214,19 @@ function buildCh(){$('cc').textContent='';$('tb0').classList.toggle('hot',!chTab
   const b=document.createElement('button');b.textContent=un?(cfg[key]==i?'SELECTED':'SELECT'):'UNLOCK '+h.cost;b.disabled=!un&&coins()<h.cost;
   b.onclick=e=>{e.stopPropagation();if(!un){coins(-h.cost);U.push(i);sv(sk,U)}cfg[key]=i;applyCfg();setPv(cfg.ch);buildCh();sendProf()};
   d.onclick=()=>{const o=cfg[key];cfg[key]=i;setPv(cfg.ch);cfg[key]=o};d.append(t,sm,b);g.appendChild(d)})}
-function statLine(){const nm=cfg.name||'Player',xp=ls('sdX',0);$('hc').textContent=coins();$('hg').textContent=trophies(0);$('pn').textContent=nm;$('av').textContent=nm[0].toUpperCase();$('av').style.background=CH[cfg.ch].c;$('pl').textContent='Lv. '+(1+Math.floor(xp/100));$('xb').style.width=(xp%100)+'%'}
+function statLine(){const nm=cfg.name||'Player',xp=ls('sdX',0);$('hc').textContent=coins();$('hg').textContent=trophies(0);$('pn').textContent=nm;$('av').textContent=nm[0].toUpperCase();$('av').style.background=CH[cfg.ch].c;$('plv').textContent='Lv. '+(1+Math.floor(xp/100));$('xb').style.width=(xp%100)+'%'}
 function endMatch(){const on=role=='client'||players.length>0,my=wins[me]||0;lastGain=my*(on?6:3)+(champ==me?(on?50:25):5);coins(lastGain);sv('sdX',ls('sdX',0)+lastGain);{const st=ls('sdS',{m:0,w:0});st.m++;if(champ==me)st.w++;sv('sdS',st)}if(champ==me)trophies(1);statLine()}
 const WP=[{n:'Fists',cost:0,len:0,ws:1,rm:1,wd:1,wk:1,k:'f',col:'#fff'},{n:'Dagger',cost:150,len:24,ws:.7,rm:.85,wd:.75,wk:.6,k:'d',col:'#cfe9ff'},{n:'Katana',cost:300,len:48,ws:.95,rm:1.2,wd:1.2,wk:1,k:'k',col:'#e8f4ff'},{n:'Spear',cost:450,len:66,ws:1.1,rm:1.5,wd:1,wk:.9,k:'s',col:'#e6e6a8'},{n:'Hammer',cost:600,len:42,ws:1.4,rm:1.05,wd:1.8,wk:1.8,k:'h',col:'#ff9a3c'}];
 let UW=WP.map((_,i)=>i),chTab=0,rcf=0,pendInv=[];
 if(!UW.includes(cfg.wp))cfg.wp=0;
 $('sVol').oninput=e=>{cfg.vol=+e.target.value;applyCfg()};$('tQ').onclick=()=>{cfg.q^=1;applyCfg()};$('tAf').onclick=()=>{cfg.af^=1;applyCfg()};$('tTb').onclick=()=>{cfg.tb^=1;applyCfg()};
+let pvOn=false;
+$('sPh').oninput=e=>{cfg.ph=+e.target.value;applyCfg()};$('sPm').oninput=e=>{cfg.pm=+e.target.value;applyCfg()};$('sGp').oninput=e=>{cfg.gp=+e.target.value;applyCfg()};
+$('tMv').onclick=()=>{cfg.mv^=1;stickEnd();applyCfg()};$('tJup').onclick=()=>{cfg.jup^=1;applyCfg()};$('tAl').onclick=()=>{cfg.al^=1;applyCfg()};$('tBv').onclick=()=>{cfg.bv^=1;applyCfg()};
+function rcl(){Object.assign(cfg,{mv:0,jup:1,al:0,bv:1,ph:0,pm:3,gp:9,bs:56,op:75,lh:0,tb:1});applyCfg()}
+function buzzB(){if(cfg.bv&&navigator.vibrate)navigator.vibrate(8)}
+function pvPads(v){pvOn=!!v;$('st').classList.toggle('pv',pvOn);$('bPv').textContent=pvOn?'STOP PREVIEW':'PREVIEW CONTROLS';$('m').style.visibility=pvOn?'hidden':'';
+ $('w').classList.toggle('menu',!pvOn&&$('m').style.display!='none');$('w').classList.toggle('hmn',!pvOn&&atHome);document.body.classList.toggle('touch',pvOn||touch)}
 function rst(){if(!rcf){rcf=1;$('bRst').textContent='TAP AGAIN TO CONFIRM';setTimeout(()=>{rcf=0;$('bRst').textContent='RESET PROGRESS'},3000);return}['sdM','sdU','sdW','sdT','sdX','sdS','sdD'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
 function banner(t,b,fn){$('bt').textContent=t;$('bk').textContent=b;$('bk').onclick=()=>{$('bn').style.display='none';fn()};$('bn').style.display='flex'}
 let fid=ls('sdF',null);if(!fid){fid=Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');sv('sdF',fid)}
@@ -266,7 +297,7 @@ function fxDraw(){X.save();X.globalCompositeOperation='lighter';
  P.forEach(p=>{const a=Math.max(0,p.l/p.m);if(p.k=='d'){X.globalAlpha=a*.35;X.fillStyle=p.c;X.beginPath();X.arc(p.x,p.y,p.r,0,7);X.fill()}
   else if(p.k=='t'){X.globalAlpha=Math.min(1,a*2);X.fillStyle=p.c;X.font='bold 18px system-ui';X.textAlign='center';X.strokeStyle='#000';X.lineWidth=3;X.strokeText(p.tx,p.x,p.y);X.fillText(p.tx,p.x,p.y)}});
  X.restore()}
-function openSt(v){$('st').style.display=v?'flex':'none'}
+function openSt(v){$('st').style.display=v?'flex':'none';if(!v)pvPads(0)}
 applyCfg();
 function fs(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return;
  Promise.resolve(f.call(d)).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
