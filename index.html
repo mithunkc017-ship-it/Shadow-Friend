@@ -119,6 +119,10 @@ body.touch .pad{display:flex}
 #st.pv{background:transparent;pointer-events:none;align-items:flex-start}
 #st.pv .card{pointer-events:auto;max-height:52%;width:min(62%,440px);opacity:.93;touch-action:pan-y}
 .card{touch-action:pan-y}
+#edb{display:none;position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:25;flex-direction:column;align-items:center;gap:6px;background:#000d;padding:8px 12px;border-radius:12px}
+#w.ed #edb{display:flex}#st.ed .card{display:none}
+#w.ed .pad{outline:2px dashed #f2c14e;outline-offset:6px;border-radius:14px;cursor:move}
+#frs{background:#0d0a14!important}
 </style></head><body>
 <div id="w"><canvas id="c" width="800" height="400"></canvas>
 <div id="m">
@@ -133,7 +137,7 @@ body.touch .pad{display:flex}
   <div class="daily" style="display:none"><b>Daily Reward</b><small id="dtx"></small><button id="dbt" class="hot" onclick="claimDaily()">CLAIM</button></div>
   <div class="modes" id="md"></div>
   <div class="pl"><div id="jn" style="display:none"><input id="code" maxlength="4" placeholder="ROOM CODE" autocapitalize="characters" autocomplete="off" spellcheck="false"></div><button class="play" onclick="playGo()">&#9654; PLAY</button><button class="pwf" onclick="openFr(1)">Play with Friends</button><div class="hint" id="herr"></div></div></div>
- <div id="lobby"><h2 id="ls">ROOM CODE</h2><h1 id="lc"></h1><h2 id="ln"></h2><div class="row" id="ll"></div>
+ <div id="lobby"><h2 id="ls">ROOM CODE</h2><h1 id="lc"></h1><h2 id="ln"></h2><div class="row" id="ll"></div><div class="hint">Tap a gold “+ name” to add that player as a friend</div>
   <div class="row"><button id="bs" class="hot" onclick="startMatch()">START</button><button id="bb" onclick="addBot()">ADD BOT</button><button onclick="openCh(1,0)">FIGHTERS</button><button onclick="openCh(1,1)">WEAPONS</button><button onclick="openFr(1)">FRIENDS</button><button id="ba" class="bar" onclick="nextAr()"></button><button id="bc" onclick="copyLink()">COPY LINK</button><button id="bw" onclick="waShare()">WHATSAPP</button></div>
   <div class="hint" id="lh"></div></div>
 </div>
@@ -142,10 +146,11 @@ body.touch .pad{display:flex}
 <button id="gear" class="ib" onclick="openSt(1)">⚙</button><div id="rc" onclick="openSt(1)"></div><button id="fsb" class="ib" onclick="fs()">⛶</button>
 <div id="chs"><div class="cp"><div class="row" style="justify-content:space-between"><div class="row"><button id="tb0" onclick="openCh(1,0)">FIGHTERS</button><button id="tb1" onclick="openCh(1,1)">WEAPONS</button></div><h2 id="cc"></h2></div><div id="cg"></div><div class="row"><button class="hot" onclick="openCh(0)">DONE</button></div></div></div>
 <div id="ov"><div class="cp"><h2 id="ot"></h2><div id="ob" class="hint" style="font-size:14px;line-height:1.8"></div><div class="row"><button class="hot" onclick="$('ov').style.display='none'">DONE</button></div></div></div>
-<div id="frs"><div class="cp"><div class="row" style="justify-content:space-between"><h2>FRIENDS</h2><h2>YOUR ID: <span id="fid"></span></h2></div>
-<div class="row"><button onclick="copyId()">COPY ID</button><button onclick="shareId()">SHARE</button><input id="fin" maxlength="6" placeholder="FRIEND ID" style="width:7em"><button class="hot" onclick="addFriend($('fin').value);$('fin').value=''">ADD</button></div>
+<div id="frs"><div class="cp"><div class="row" style="justify-content:space-between"><h2>FRIENDS</h2><h2>YOUR ID: <span id="fid"></span></h2></div><div class="hint" id="fst"></div>
+<div class="row"><button onclick="inviteAll()">INVITE ALL ONLINE</button><button onclick="copyId()">COPY ID</button><button onclick="shareId()">SHARE</button><input id="fin" maxlength="6" placeholder="FRIEND ID" style="width:7em"><button class="hot" onclick="addFriend($('fin').value);$('fin').value=''">ADD</button></div>
 <div id="fl"></div><div class="row"><button class="hot" onclick="openFr(0)">DONE</button></div></div></div>
 <div id="bn"><span id="bt"></span><button id="bk" class="hot"></button><button onclick="$('bn').style.display='none'">✕</button></div>
+<div id="edb"><span class="hint">Drag the left and right controls where you want them</span><div class="row"><button class="hot" onclick="edLayout(0)">SAVE</button><button onclick="rpos()">RESET POSITION</button></div></div>
 <div id="st"><div class="card" style="position:relative"><button class="ic" style="position:absolute;top:6px;right:8px;width:2em;height:2em;padding:0" onclick="openSt(0)">✕</button><h2>SETTINGS</h2>
 <div id="rbox" style="display:none;text-align:center"><div style="font-size:12px;opacity:.7">ROOM CODE — friends type this on their device</div><div id="rcode" style="font:800 clamp(26px,10vh,44px) Georgia,serif;letter-spacing:.3em;color:var(--gold)"></div><div class="row"><button onclick="copyCode()">COPY CODE</button><button onclick="waShare()">WHATSAPP</button></div></div>
 <label>Your name<input type="text" id="sNm" maxlength="10" placeholder="Player" style="width:55%;letter-spacing:0;text-transform:none"></label>
@@ -155,7 +160,7 @@ body.touch .pad{display:flex}
 <label>Pad side margin<input type="range" id="sPm" min="1" max="20"></label>
 <label>Button spacing<input type="range" id="sGp" min="4" max="30"></label>
 <label>Button opacity<input type="range" id="sOp" min="20" max="100"></label>
-<div class="row"><button id="tLh"></button><button id="tSnd"></button><button id="tHap"></button><button id="tDif"></button><button id="tShk"></button><button id="tFps"></button><button id="tWin"></button><button id="tMv"></button><button id="tJup"></button><button id="tAl"></button><button id="tBv"></button><button id="bPv" onclick="pvPads(!pvOn)">PREVIEW CONTROLS</button><button id="bRc" onclick="rcl()">RESET CONTROLS</button><button id="tQ"></button><button id="tAf"></button><button id="tTb"></button><button id="bRst" onclick="rst()">RESET PROGRESS</button></div>
+<div class="row"><button id="tLh"></button><button id="tSnd"></button><button id="tHap"></button><button id="tDif"></button><button id="tShk"></button><button id="tFps"></button><button id="tWin"></button><button id="tMv"></button><button id="tJup"></button><button id="tAl"></button><button id="tBv"></button><button id="bEd" onclick="edLayout(1)">MOVE CONTROLS (drag)</button><button id="bPv" onclick="pvPads(!pvOn)">PREVIEW CONTROLS</button><button id="bRc" onclick="rcl()">RESET CONTROLS</button><button id="tQ"></button><button id="tAf"></button><button id="tTb"></button><button id="bRst" onclick="rst()">RESET PROGRESS</button></div>
 <div class="row"><button onclick="fs()">FULLSCREEN</button><button onclick="location.reload()">LEAVE GAME</button><button class="hot" onclick="openSt(0)">DONE</button></div></div></div>
 </div>
 <div id="rot"><div class="ph"></div><p>Rotate your phone to landscape<br>to play</p></div>
@@ -181,9 +186,9 @@ stk.onpointerdown=e=>{e.preventDefault();try{stk.setPointerCapture(e.pointerId)}
 stk.onpointermove=e=>{if(stk.act){e.preventDefault();stickSet(e)}};
 stk.onpointerup=stk.onpointercancel=e=>{stk.act=0;stickEnd()};stk.oncontextmenu=e=>e.preventDefault();
 const touch='ontouchstart' in window||navigator.maxTouchPoints>0;if(touch)document.body.classList.add('touch');
-let cfg={mv:0,jup:1,al:0,bv:1,ph:0,pm:3,gp:9,wp:0,vol:60,q:1,af:1,tb:1,ch:0,ar:0,bs:56,op:75,lh:0,snd:1,hap:1,diff:1,shk:1,fps:0,wins:3,name:''};
+let cfg={lx:0,ly:0,rx:0,ry:0,mv:0,jup:1,al:0,bv:1,ph:0,pm:3,gp:9,wp:0,vol:60,q:1,af:1,tb:1,ch:0,ar:0,bs:56,op:75,lh:0,snd:1,hap:1,diff:1,shk:1,fps:0,wins:3,name:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('sdC')||'{}'))}catch(e){}
-function applyCfg(){const w=$('w');w.style.setProperty('--bs',cfg.bs);w.style.setProperty('--op',cfg.op);w.classList.toggle('lh',!!cfg.lh);w.classList.toggle('nt',!cfg.tb);w.style.setProperty('--ph',cfg.ph);w.style.setProperty('--pm',cfg.pm);w.style.setProperty('--gp',cfg.gp);$('stk').classList.toggle('joy',cfg.mv==1);$('pr').classList.toggle('g',!!cfg.al);$('sPh').value=cfg.ph;$('sPm').value=cfg.pm;$('sGp').value=cfg.gp;$('tMv').textContent='Movement: '+(cfg.mv?'JOYSTICK':'D-PAD');$('tJup').textContent='Stick up = jump: '+(cfg.jup?'ON':'OFF');$('tAl').textContent='Actions: '+(cfg.al?'GRID':'ROW');$('tBv').textContent='Button vibration: '+(cfg.bv?'ON':'OFF');
+function applyCfg(){const w=$('w');w.style.setProperty('--bs',cfg.bs);w.style.setProperty('--op',cfg.op);w.classList.toggle('lh',!!cfg.lh);w.classList.toggle('nt',!cfg.tb);w.style.setProperty('--ph',cfg.ph);w.style.setProperty('--pm',cfg.pm);w.style.setProperty('--gp',cfg.gp);$('stk').classList.toggle('joy',cfg.mv==1);$('pr').classList.toggle('g',!!cfg.al);$('sPh').value=cfg.ph;$('sPm').value=cfg.pm;$('sGp').value=cfg.gp;$('tMv').textContent='Movement: '+(cfg.mv?'JOYSTICK':'D-PAD');$('tJup').textContent='Stick up = jump: '+(cfg.jup?'ON':'OFF');$('tAl').textContent='Actions: '+(cfg.al?'GRID':'ROW');$('tBv').textContent='Button vibration: '+(cfg.bv?'ON':'OFF');placePads();
  $('sBs').value=cfg.bs;$('sOp').value=cfg.op;$('tLh').textContent='Layout: '+(cfg.lh?'LEFT-HAND':'RIGHT-HAND');$('tSnd').textContent='Sound: '+(cfg.snd?'ON':'OFF');$('tHap').textContent='Vibrate: '+(cfg.hap?'ON':'OFF');document.querySelectorAll('.bar').forEach(b=>b.textContent='ARENA: '+ARN[cfg.ar].n);$('tDif').textContent='Bots: '+['EASY','NORMAL','HARD'][cfg.diff];$('tQ').textContent='Graphics: '+(cfg.q?'HIGH':'LOW');$('tAf').textContent='Auto fullscreen: '+(cfg.af?'ON':'OFF');$('tTb').textContent='Touch buttons: '+(cfg.tb?'SHOW':'HIDE');$('sVol').value=cfg.vol;statLine();$('tShk').textContent='Screen shake: '+(cfg.shk?'ON':'OFF');$('tFps').textContent='Show FPS: '+(cfg.fps?'ON':'OFF');$('tWin').textContent='Rounds to win: '+cfg.wins;if($('sNm').value!==cfg.name)$('sNm').value=cfg.name;
  try{localStorage.setItem('sdC',JSON.stringify(cfg))}catch(e){}}
 $('sBs').oninput=e=>{cfg.bs=+e.target.value;applyCfg()};$('sOp').oninput=e=>{cfg.op=+e.target.value;applyCfg()};
@@ -201,8 +206,10 @@ const ARN=[{n:'Moonlit Temple',s:['#0b0820','#4a1d4a','#c2503f','#f0a060'],m:'#f
 let UN=CH.map((_,i)=>i),ar=cfg.ar||0,pv=null,lastGain=0;
 if(!UN.includes(cfg.ch))cfg.ch=0;
 function nextAr(){cfg.ar=(cfg.ar+1)%ARN.length;ar=cfg.ar;applyCfg()}
-function sendProf(){if(conn&&conn.open)conn.send({nm:cfg.name,ch:cfg.ch,wp:cfg.wp})}
-function showList(l){const e=$('ll');e.textContent='';l.forEach(n=>{const c=document.createElement('span');c.className='chip';c.textContent=n;e.appendChild(c)})}
+function sendProf(){if(conn&&conn.open)conn.send({nm:cfg.name,ch:cfg.ch,wp:cfg.wp,fid})}
+let lastL=[];
+function showList(l){lastL=l;const e=$('ll');e.textContent='';l.forEach(x=>{const [n,id]=Array.isArray(x)?x:[x,''],c=document.createElement('span');c.className='chip';
+ if(id&&id!=fid){if(FR.some(f=>f.id==id))c.textContent=n+' ✓';else{c.textContent='+ '+n;c.title='Add as friend';c.style.cursor='pointer';c.style.border='1px solid #f2c14e';c.onclick=()=>{addFriend(id,n);showList(lastL)}}}else c.textContent=n;e.appendChild(c)})}
 function setPv(i,x){pv=mk(0,1,0,i,cfg.wp);pv.x=x||210;pv.d=1}
 function pvTick(){const c=T%100;if(c<AT.k.n){pv.a=(T/100|0)%2?'k':'p';pv.t=Math.min(c,AT[pv.a].n-1)}else pv.a=null}
 function openCh(v,t){if(v){chTab=t|0;$('chs').style.display='flex';setPv(cfg.ch);buildCh()}else{$('chs').style.display='none';if($('home').classList.contains('on')){setPv(cfg.ch,430);buildTiles()}else pv=null}}
@@ -220,31 +227,45 @@ const WP=[{n:'Fists',cost:0,len:0,ws:1,rm:1,wd:1,wk:1,k:'f',col:'#fff'},{n:'Dagg
 let UW=WP.map((_,i)=>i),chTab=0,rcf=0,pendInv=[];
 if(!UW.includes(cfg.wp))cfg.wp=0;
 $('sVol').oninput=e=>{cfg.vol=+e.target.value;applyCfg()};$('tQ').onclick=()=>{cfg.q^=1;applyCfg()};$('tAf').onclick=()=>{cfg.af^=1;applyCfg()};$('tTb').onclick=()=>{cfg.tb^=1;applyCfg()};
-let pvOn=false;
+let pvOn=false,editOn=false;
+function placePads(){const wr=$('w').getBoundingClientRect().width||800;$('pl').style.transform='translate('+(cfg.lx*wr/100)+'px,'+(cfg.ly*wr/100)+'px)';$('pr').style.transform='translate('+(cfg.rx*wr/100)+'px,'+(cfg.ry*wr/100)+'px)'}
+addEventListener('resize',placePads);
+[['pl','l'],['pr','r']].forEach(([id,k])=>{$(id).addEventListener('pointerdown',e=>{if(!editOn)return;e.stopPropagation();e.preventDefault();
+ const sx=e.clientX,sy=e.clientY,ox=cfg[k+'x'],oy=cfg[k+'y'],wr=$('w').getBoundingClientRect().width;
+ const mv=ev=>{cfg[k+'x']=Math.max(-70,Math.min(70,ox+(ev.clientX-sx)/wr*100));cfg[k+'y']=Math.max(-70,Math.min(70,oy+(ev.clientY-sy)/wr*100));placePads()};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);applyCfg()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true)});
+function edLayout(v){editOn=!!v;$('st').classList.toggle('ed',editOn);$('w').classList.toggle('ed',editOn);pvPads(editOn)}
+function rpos(){cfg.lx=cfg.ly=cfg.rx=cfg.ry=0;applyCfg()}
 $('sPh').oninput=e=>{cfg.ph=+e.target.value;applyCfg()};$('sPm').oninput=e=>{cfg.pm=+e.target.value;applyCfg()};$('sGp').oninput=e=>{cfg.gp=+e.target.value;applyCfg()};
 $('tMv').onclick=()=>{cfg.mv^=1;stickEnd();applyCfg()};$('tJup').onclick=()=>{cfg.jup^=1;applyCfg()};$('tAl').onclick=()=>{cfg.al^=1;applyCfg()};$('tBv').onclick=()=>{cfg.bv^=1;applyCfg()};
-function rcl(){Object.assign(cfg,{mv:0,jup:1,al:0,bv:1,ph:0,pm:3,gp:9,bs:56,op:75,lh:0,tb:1});applyCfg()}
+function rcl(){Object.assign(cfg,{lx:0,ly:0,rx:0,ry:0,mv:0,jup:1,al:0,bv:1,ph:0,pm:3,gp:9,bs:56,op:75,lh:0,tb:1});applyCfg()}
 function buzzB(){if(cfg.bv&&navigator.vibrate)navigator.vibrate(8)}
 function pvPads(v){pvOn=!!v;$('st').classList.toggle('pv',pvOn);$('bPv').textContent=pvOn?'STOP PREVIEW':'PREVIEW CONTROLS';$('m').style.visibility=pvOn?'hidden':'';
  $('w').classList.toggle('menu',!pvOn&&$('m').style.display!='none');$('w').classList.toggle('hmn',!pvOn&&atHome);document.body.classList.toggle('touch',pvOn||touch)}
 function rst(){if(!rcf){rcf=1;$('bRst').textContent='TAP AGAIN TO CONFIRM';setTimeout(()=>{rcf=0;$('bRst').textContent='RESET PROGRESS'},3000);return}['sdM','sdU','sdW','sdT','sdX','sdS','sdD'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
 function banner(t,b,fn){$('bt').textContent=t;$('bk').textContent=b;$('bk').onclick=()=>{$('bn').style.display='none';fn()};$('bn').style.display='flex'}
 let fid=ls('sdF',null);if(!fid){fid=Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');sv('sdF',fid)}
-let FR=ls('sdFr',[]),pp=null;
+let FR=ls('sdFr',[]),pp=null,presErr='';
 function presence(){try{pp=new Peer('sdu-'+fid,PC)}catch(e){return}
  pp.on('connection',c=>c.on('data',d=>{
-  if(d.t=='ping')c.send({t:'pong',nm:cfg.name||'Player'});
-  else if(d.t=='inv')banner(d.nm+' invites you to room '+d.code,'JOIN',()=>{if(state=='menu'){$('code').value=d.code;joinRoom()}});
+  if(d.t=='ping')c.send({t:'pong',nm:cfg.name||'Player',st:state=='lobby'?'lobby':state=='menu'?'home':'match',rm:(role=='host'&&state=='lobby'&&peer&&code)?code:''});
+  else if(d.t=='inv')banner(d.nm+' invites you to room '+d.code,'JOIN',()=>{if(state=='menu'){$('code').value=d.code;joinRoom()}else banner('Finish your current game first','OK',()=>{})});
   else if(d.t=='fr'&&d.id&&!FR.some(f=>f.id==d.id))banner(d.nm+' wants to be friends','ACCEPT',()=>{FR.push({id:d.id,nm:d.nm});sv('sdFr',FR);buildFr()})}));
- pp.on('open',()=>{if(atHome)pingAll()});pp.on('error',()=>{})}
+ pp.on('open',()=>{if(atHome)pingAll()});pp.on('error',e=>{presErr=e.type});pp.on('disconnected',()=>{try{pp.reconnect()}catch(_){}})}
 function addFriend(id,nm){id=String(id).trim().toUpperCase();if(id.length!=6||id==fid||FR.some(f=>f.id==id))return;FR.push({id,nm:nm||'Friend'});sv('sdFr',FR);
  const c=pp&&pp.connect('sdu-'+id);if(c)c.on('open',()=>{c.send({t:'fr',id:fid,nm:cfg.name||'Player'});setTimeout(()=>c.close(),800)});buildFr()}
 function pingAll(){FR.forEach(f=>{f.on=0;if(!pp)return;const c=pp.connect('sdu-'+f.id),to=setTimeout(()=>{try{c.close()}catch(e){}},4000);
- c.on('open',()=>c.send({t:'ping'}));c.on('data',d=>{if(d.t=='pong'){clearTimeout(to);f.on=1;if(d.nm)f.nm=d.nm;sv('sdFr',FR);buildFr();c.close()}})})}
-function buildFr(){$('fid').textContent=fid;const g=$('fl');g.textContent='';if(!FR.length)g.textContent='No friends yet. Type a Friend ID above, or share your ID.';
- FR.forEach(f=>{const d=document.createElement('div');d.className='cd';const t=document.createElement('b');t.textContent=(f.on?'● ':'○ ')+f.nm;t.style.color=f.on?'#6fe39a':'#aaa';
-  const b=document.createElement('button');b.textContent='INVITE';b.onclick=()=>invite(f.id);const x=document.createElement('button');x.textContent='REMOVE';x.onclick=()=>{FR=FR.filter(q=>q!=f);sv('sdFr',FR);buildFr()};d.append(t,b,x);g.appendChild(d)});buildFh()}
-function invite(id){if(!code){pendInv.push(id);openFr(0);hostRoom();return}sendInv(id)}
+ c.on('open',()=>c.send({t:'ping'}));c.on('data',d=>{if(d.t=='pong'){clearTimeout(to);f.on=1;f.seen=1;f.st=d.st;f.rm=d.rm||'';if(d.nm)f.nm=d.nm;sv('sdFr',FR);buildFr();c.close()}})})}
+function stTxt(f){return !f.on?(f.seen?'○ Offline':'○ Pending'):f.st=='match'?'● In match':f.st=='lobby'?'● In lobby':'● Online'}
+function frBtn(f){const b=document.createElement('button');if(f.on&&f.rm){b.textContent='JOIN';b.onclick=()=>joinFriend(f)}else{b.textContent='INVITE';b.disabled=!f.on||f.st=='match';b.onclick=()=>invite(f.id)}return b}
+function joinFriend(f){if(state!='menu'){banner('Finish your current game first','OK',()=>{});return}openFr(0);$('code').value=f.rm;joinRoom()}
+function inviteAll(){const ids=FR.filter(f=>f.on&&f.st!='match').map(f=>f.id);if(!ids.length){banner('No friends are online right now','OK',()=>{});return}ids.forEach(id=>invite(id))}
+function buildFr(){$('fid').textContent=fid;$('fst').textContent=presErr=='unavailable-id'?'Friends service busy: close other tabs of this game and reload.':(pp&&pp.open?'● Friends service connected':'○ Connecting to friends service… (needs internet)');
+ const g=$('fl');g.textContent='';if(!FR.length)g.textContent='No friends yet. Type a Friend ID above, or share your ID.';
+ FR.forEach(f=>{const d=document.createElement('div');d.className='cd';const t=document.createElement('b');t.textContent=f.nm;const sm=document.createElement('small');sm.textContent=stTxt(f);sm.style.color=f.on?'#6fe39a':'#aaa';
+  const x=document.createElement('button');x.textContent='REMOVE';x.onclick=()=>{FR=FR.filter(q=>q!=f);sv('sdFr',FR);buildFr()};d.append(t,sm,frBtn(f),x);g.appendChild(d)});buildFh()}
+function invite(id){if(!code){pendInv.push(id);if(role!='host'){openFr(0);hostRoom()}return}sendInv(id)}
 function sendInv(id){const c=pp&&pp.connect('sdu-'+id);if(c)c.on('open',()=>{c.send({t:'inv',code,nm:cfg.name||'Player'});setTimeout(()=>c.close(),800)})}
 function openFr(v){$('frs').style.display=v?'flex':'none';if(v){buildFr();pingAll()}}
 function shareId(){open('https://wa.me/?text='+encodeURIComponent('Add me in Shadow Duel! Friend ID: '+fid+' '+location.href.split('#')[0]+'#f='+fid))}
@@ -263,8 +284,7 @@ function claimDaily(){if(ls('sdD','')==new Date().toDateString()){banner('Alread
 function showLb(){const st=ls('sdS',{m:0,w:0});$('ot').textContent='YOUR RECORDS';$('ob').textContent='Matches: '+st.m+'  ·  Wins: '+st.w+'  ·  Trophies: '+trophies(0)+'  ·  Level: '+(1+Math.floor(ls('sdX',0)/100))+'  ·  Online ranking needs a server, so these records stay on this device.';$('ov').style.display='flex'}
 function buildFh(){$('fn').textContent=FR.length;const g=$('fhl');g.textContent='';if(!FR.length){g.textContent='No friends yet. Tap + to add.';return}
  FR.forEach(f=>{const d=document.createElement('div');d.className='fr';const a=document.createElement('div');a.className='av';a.textContent=(f.nm||'F')[0].toUpperCase();a.style.background='hsl('+(parseInt(f.id,36)%360)+',55%,40%)';
-  const n=document.createElement('div');n.style.flex='1';n.textContent=f.nm;const st=document.createElement('small');st.style.display='block';st.style.color=f.on?'#6fe39a':'#999';st.textContent=f.on?'● Online':'○ Offline';n.appendChild(st);
-  const b=document.createElement('button');b.textContent='Invite';b.disabled=!f.on;b.onclick=()=>invite(f.id);d.append(a,n,b);g.appendChild(d)})}
+  const n=document.createElement('div');n.style.flex='1';n.textContent=f.nm;const st=document.createElement('small');st.style.display='block';st.style.color=f.on?'#6fe39a':'#999';st.textContent=stTxt(f);n.appendChild(st);d.append(a,n,frBtn(f));g.appendChild(d)})}
 function tileDraw(cv,key,i){const o=X;X=cv.getContext('2d');X.clearRect(0,0,70,84);X.save();
  if(key=='ch'){X.translate(35,80);X.scale(.62,.62);X.translate(-400,-G);draw(mk(0,1,0,i,0),-1)}
  else{const w=WP[i];if(!w.len){X.fillStyle='#fff';X.font='bold 13px system-ui';X.textAlign='center';X.fillText('FISTS',35,46)}else{X.translate(14,72);X.scale(.9,.9);weapon({wp:i,d:1,a:null,ws:1,t:0},[0,0])}}
@@ -369,7 +389,7 @@ function applySnap(d){
 // ---- lobby & networking
 function lobUpdate(){const n=1+players.length+nb;
  $('ln').textContent=n+' of '+MAXP+' fighters'+(nb?' (incl. '+nb+' bot'+(nb>1?'s':'')+')':'');
- const l=[cfg.name||'P1',...players.map((p,i)=>p.name||'P'+(i+2)),...Array(nb).fill('BOT')];showList(l);$('bs').disabled=n<2;$('bb').disabled=n>=MAXP;
+ const l=[[cfg.name||'P1',fid],...players.map((p,i)=>[p.name||'P'+(i+2),p.fid||'']),...Array(nb).fill(['BOT',''])];showList(l);$('bs').disabled=n<2;$('bb').disabled=n>=MAXP;
  players.forEach((p,i)=>{try{p.conn.send({t:'id',i:i+1});p.conn.send({t:'lob',n,nb,l})}catch(e){}})}
 function hostRoom(){
  role='host';hostMode=true;me=0;players=[];nb=0;code='';
@@ -382,7 +402,7 @@ function hostRoom(){
   if(state!='lobby'||1+players.length+nb>=MAXP){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),300)});return}
   const pl={conn:c};players.push(pl);
   c.on('open',()=>lobUpdate());
-  c.on('data',d=>{if(d.k)rin[players.indexOf(pl)+1]=d.k;if(d.nm!==undefined){pl.name=String(d.nm).slice(0,10);pl.ch=d.ch|0;pl.wp=d.wp|0;if(state=='lobby')lobUpdate()}});
+  c.on('data',d=>{if(d.k)rin[players.indexOf(pl)+1]=d.k;if(d.nm!==undefined){pl.name=String(d.nm).slice(0,10);pl.ch=d.ch|0;pl.wp=d.wp|0;pl.fid=String(d.fid||'').slice(0,6);if(state=='lobby')lobUpdate()}});
   c.on('close',()=>{const ix=players.indexOf(pl);if(ix<0)return;
    if(state=='lobby'){players.splice(ix,1);lobUpdate()}else{players[ix].gone=true;if(F[ix+1])F[ix+1].bot=true}})});
  peer.on('error',e=>{if(e.type=='unavailable-id'){peer.destroy();hostRoom()}else{show('home');$('herr').textContent='Could not create room ('+e.type+'). Check your connection.'}})}
